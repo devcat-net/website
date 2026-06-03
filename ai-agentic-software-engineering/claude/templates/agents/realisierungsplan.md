@@ -29,7 +29,7 @@
   | Platzhalter                       | Beschreibung                                                       | Beispielwert                                            | Pflicht  |
   |-----------------------------------|--------------------------------------------------------------------|---------------------------------------------------------|----------|
   | {{AGENT_NAME}}                    | Agent-Name (frontmatter)                                            | realisierungsplan / plan / planner                       | ja       |
-  | {{PROJECT_NAME}}                  | Projektname                                                         | meals-web / Atomin / sergei-blog                         | ja       |
+  | {{PROJECT_NAME}}                  | Projektname                                                         | meals-web / Atomin / my-blog                             | ja       |
   | {{PROJECT_TYPE}}                  | App-Typ                                                             | Nuxt 3 Web-App / Flutter Mobile App                     | ja       |
   | {{PROJECT_DESCRIPTION}}           | 1–2 Sätze                                                          | Frei formulieren                                         | ja       |
   | {{TECH_STACK}}                    | Komma-separierte Tech-Liste                                         | Nuxt 3, Vue 3, Pinia, Appwrite                          | ja       |
@@ -47,7 +47,7 @@
   | {{CODEGEN_COMMAND}}               | Codegen-Befehl (optional, z. B. Flutter build_runner)               | `dart run build_runner build --delete-conflicting-outputs` | nein  |
   | {{DEVELOPER_AGENT_NAME}}          | Name des Folge-Agenten, der den Plan ausführt                       | developer / nuxt-developer                              | ja       |
   | {{COMMIT_AUTHOR}}                 | Co-Author-Hinweis für den Developer-Agenten                         | `Claude <noreply@anthropic.com>`                        | nein     |
-  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | `/Users/.../.claude/agent-memory/realisierungsplan/`     | ja       |
+  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | `~/.claude/agent-memory/realisierungsplan/`              | ja       |
   | {{MODEL}}                         | Claude-Modell                                                        | sonnet / opus                                            | ja       |
   | {{COLOR}}                         | Agent-Farbe                                                          | purple / yellow / cyan                                  | ja       |
 

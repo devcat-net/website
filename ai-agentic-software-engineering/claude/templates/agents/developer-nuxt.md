@@ -25,7 +25,7 @@
   | Platzhalter                       | Beschreibung                                                       | Beispielwert                                            | Pflicht  |
   |-----------------------------------|--------------------------------------------------------------------|---------------------------------------------------------|----------|
   | {{AGENT_NAME}}                    | Agent-Name (frontmatter)                                            | developer / nuxt-developer                              | ja       |
-  | {{PROJECT_NAME}}                  | Projektname                                                         | meals-web / sergei-blog                                  | ja       |
+  | {{PROJECT_NAME}}                  | Projektname                                                         | meals-web / my-blog                                      | ja       |
   | {{PROJECT_TYPE}}                  | App-Typ                                                             | Nuxt 3 Web-App / Blog & Portfolio                       | ja       |
   | {{PROJECT_DESCRIPTION}}           | 1–2 Sätze                                                          | Frei formulieren                                         | ja       |
   | {{RENDERING_MODE}}                | Rendering-Modus                                                     | SPA (ssr: false) / SSR (default) / SSG (generate)       | ja       |
@@ -46,7 +46,7 @@
   | {{FINDINGS_DIR}}                  | Findings-Verzeichnis (optional)                                      | docs/findings/                                           | nein     |
   | {{FEATURES_LIST}}                 | Features im Projekt                                                  | Auth, Meals / Posts, Projects, Products                  | ja       |
   | {{COMMIT_AUTHOR}}                 | Co-Author für Commits                                                | Claude <noreply@anthropic.com>                          | ja       |
-  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | /Users/.../.claude/agent-memory/developer/               | ja       |
+  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | ~/.claude/agent-memory/developer/                        | ja       |
   | {{MODEL}}                         | Claude-Modell                                                        | sonnet / opus                                            | ja       |
   | {{COLOR}}                         | Agent-Farbe                                                          | blue / green                                             | ja       |
 

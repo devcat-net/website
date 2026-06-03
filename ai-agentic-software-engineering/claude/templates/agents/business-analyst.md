@@ -41,7 +41,7 @@
   | {{LOADING_INDICATOR_WIDGET}}    | Konkretes Loading-Widget                                       | DevCatLoadingIndicator / NSpinner            | nein     |
   | {{TOAST_WIDGET}}                | Konkretes Toast-/Snackbar-Widget                               | DevCatSnackbar / useNotification             | nein     |
   | {{PROJECT_SPECIFIC_PATTERNS}}   | Block mit projektspezifischen Architekturmustern               | siehe Beispiel "Offline-First" unten         | nein     |
-  | {{AGENT_MEMORY_PATH}}           | Absoluter Pfad zum Agent-Memory-Verzeichnis                    | /Users/…/.claude/agent-memory/business-analyst | ja     |
+  | {{AGENT_MEMORY_PATH}}           | Absoluter Pfad zum Agent-Memory-Verzeichnis                    | ~/.claude/agent-memory/business-analyst | ja     |
   | {{MODEL}}                       | Modell-Tag im Frontmatter                                      | sonnet / opus / haiku                        | ja       |
   | {{COLOR}}                       | Farbe-Tag im Frontmatter                                       | red / blue / green                           | ja       |
 
@@ -662,7 +662,7 @@ Your MEMORY.md is currently empty. When you notice a pattern worth preserving ac
 
   7. Agent Memory
      - {{AGENT_MEMORY_PATH}} auf den absoluten Pfad im Zielprojekt setzen,
-       z. B. `/Users/.../<projekt>/.claude/agent-memory/business-analyst/`.
+       z. B. `~/<projekt>/.claude/agent-memory/business-analyst/`.
 
   8. Final Check
      - `grep -n "{{" .claude/agents/business-analyst.md` darf keine

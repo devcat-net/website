@@ -11,6 +11,8 @@ Dieses Verzeichnis enthält wiederverwendbare Templates für Claude-Code-Subagen
 | Realisierungsplan | [realisierungsplan.md](agents/realisierungsplan.md) | Übersetzt freigegebene Lösungskonzepte in atomare, validierbare Schritt-für-Schritt-Pläne |
 | Developer – Flutter | [developer-flutter.md](agents/developer-flutter.md) | Implementiert Realisierungspläne / Features schrittweise in Flutter (Riverpod, GoRouter, Quality Gates, Git-Workflow) |
 | Developer – Nuxt/TS | [developer-nuxt.md](agents/developer-nuxt.md) | Implementiert Lösungskonzepte / Features schrittweise in Nuxt 3 (Composables, optional Pinia/Figma/Findings) |
+| Testing-Agent – Flutter | [testing-agent-flutter.md](agents/testing-agent-flutter.md) | Übersetzt Akzeptanzkriterien in Gherkin + `integration_test`-E2E-Tests (Robot-Pattern), führt sie aus und klassifiziert Fehler |
+| Testing-Agent – Playwright | [testing-agent-playwright.md](agents/testing-agent-playwright.md) | Übersetzt Akzeptanzkriterien in Gherkin + Playwright-E2E-Specs (Page-Object-Model) für Web-Apps, führt sie aus und klassifiziert Fehler |
 | Coding Guidelines – Flutter | [coding-guidelines-flutter.md](rules/coding-guidelines-flutter.md) | Verbindliche Coding-Richtlinien für Flutter/Riverpod-Projekte (Clean Architecture, optional Offline-First) |
 | Coding Guidelines – Nuxt/TS | [coding-guidelines-nuxt.md](rules/coding-guidelines-nuxt.md) | Verbindliche Coding-Richtlinien für Nuxt 3 / TypeScript-Projekte (Composable-first, optional Pinia) |
 
@@ -421,7 +423,7 @@ Projektinfos:
 - Codegen Command: keiner
 - Developer Agent: nuxt-developer
 - Coding-Guidelines: .claude/rules/coding-guidelines.md
-- Agent-Memory: ./.claude/agent-memory/realisierungsplan/
+- Agent-Memory: ~/.claude/agent-memory/realisierungsplan/
 
 Schalter:
 - PHASES_GROUPING: ja (Pläne können mehrere Schichten betreffen: Content-Schema,
@@ -709,7 +711,7 @@ Projektinfos:
 - Styling-Guidelines: .claude/rules/styling-guidelines.md
 - Lösungskonzepte: docs/loesungskonzept/
 - Realisierungspläne: docs/plan/
-- Agent-Memory: /Users/sergeiliebich/Development/DevCat/habitus_new/.claude/agent-memory/developer/
+- Agent-Memory: ~/.claude/agent-memory/developer/
 
 Schalter:
 - Offline-First: ja (DAOs, SyncManager, ConflictResolver, is_dirty/is_deleted)
@@ -798,7 +800,7 @@ Projektinfos:
 - Styling-Guidelines: keine (Tailwind direkt)
 - Findings-Verzeichnis: docs/findings/
 - Lösungskonzepte: docs/loesungskonzept/
-- Agent-Memory: /Users/sergeiliebich/Development/blog/.claude/agent-memory/nuxt-developer/
+- Agent-Memory: ~/.claude/agent-memory/nuxt-developer/
 
 Schalter:
 - Backend-Present: nein (Architektur-Regel 1 auf "Composables besitzen Business-
@@ -823,6 +825,213 @@ Bitte:
 
 ---
 
+## Testing-Agent-Templates
+
+Der Testing-Agent ist der **Verifizierer**: Er prüft, ob die Implementierung dem dokumentierten fachlichen Soll entspricht. Er übersetzt die **Akzeptanzkriterien** (Given/When/Then) aus einem Use Case in Gherkin-`.feature`-Dateien, implementiert die zugehörigen E2E-Tests, führt sie aus und schreibt einen strukturierten **Test-Report**, der jeden Fehler in einen von drei Buckets einsortiert:
+
+- 🔴 **Regression** — Code war richtig, ist jetzt kaputt → Owner: Developer-Agent
+- 🟡 **Spec mismatch** — Implementierung weicht von der UC ab → Owner: User-Entscheidung
+- 🟢 **Test bug** — Test ist falsch → Owner: der Testing-Agent selbst (fixt sofort)
+
+Wichtig: Der Testing-Agent **schreibt keinen Produktions-Code** und **weicht niemals einen Assert auf**, um einen Test grün zu kriegen. Findet er einen echten Fehler, dokumentiert er ihn und übergibt an den passenden Agenten.
+
+Es gibt zwei Plattform-spezifische Templates — wähle das passende für dein Projekt. Beide folgen bewusst derselben Struktur; der Unterschied liegt in der Test-Infrastruktur (Flutter-Robots + `integration_test` vs. Playwright Page-Objects + `*.spec.ts`).
+
+---
+
+### Testing-Agent – Flutter (E2E)
+
+[`testing-agent-flutter.md`](agents/testing-agent-flutter.md) deckt Flutter-Apps mit dem nativen `integration_test`-Framework und dem **Robot-/Page-Object-Pattern** ab. Tests greifen nie direkt auf `tester.tap(...)` / `find.byType(...)` zu — alles läuft über Robots. Widget-`Key`s sind der Vertrag zwischen Production-Widgets und Tests und werden nur ergänzt, nie umbenannt. Optionale Bausteine: Fake/Live-Mode, UC-Status-Gate, Lösungskonzept-Invarianten, Compliance-Auditor-Übergabe.
+
+#### Anpassen
+
+```bash
+cp ai-agentic-software-engineering/claude/templates/agents/testing-agent-flutter.md .claude/agents/testing-agent.md
+```
+
+Wichtigste Platzhalter (vollständige Liste im Kopf der Template-Datei):
+
+| Platzhalter | Beispiel |
+| --- | --- |
+| `{{AGENT_NAME}}` / `{{MODEL}}` / `{{COLOR}}` | `testing-agent` / `sonnet` / `yellow` |
+| `{{PROJECT_NAME}}` / `{{PACKAGE_NAME}}` | `Atomin` / `atomin` |
+| `{{IMPLEMENTATION_AGENT_NAME}}` | `developer` / `implementierung` |
+| `{{BUSINESS_ANALYST_AGENT_NAME}}` | `business-analyst` |
+| `{{USECASES_DIR}}` / `{{TEST_REPORTS_DIR}}` | `docs/usecases/` / `docs/test-reports/` |
+| `{{INTEGRATION_TEST_DIR}}` | `integration_test/` |
+| `{{FEATURE_DIR}}` / `{{ROBOT_DIR}}` / `{{TEST_DIR}}` | `integration_test/features/` / `…/robots/` / `…/tests/` |
+| `{{TEST_APP_PATH}}` + `{{TEST_APP_HELPER}}` | `integration_test/app/test_app.dart` + `createTestApp(...)` |
+| `{{TEST_ENTRYPOINT}}` | `integration_test/integration_test.dart` |
+| `{{UI_FEATURE_EXAMPLE}}` | `groceries` / `auth` |
+| `{{AGENT_MEMORY_PATH}}` | Pfad zum Agent-Memory |
+
+Optionale Bausteine — wann behalten?
+
+| Baustein | Wann behalten? | Wann entfernen? |
+| --- | --- | --- |
+| `LIVE_MODE` (Fake/Live-Mode + dart-define) | Tests brauchen teils echtes Backend (OAuth, Permissions) | Reiner Fake-/Mock-Betrieb |
+| `UC_STATUS_GATE` (Entwurf/Freigegeben-Prüfung) | UCs tragen einen Status im Frontmatter | UCs ohne Status-Feld |
+| `LOESUNGSKONZEPT` (Architektur-Invarianten) | Lösungskonzepte sind Teil des Soll | Kein Konzept-Workflow |
+| `COMPLIANCE_AUDITOR` (Übergabe bei Spec-Mismatch) | Projekt hat einen `codebase-compliance-auditor` | Kein solcher Agent |
+| `SUBAGENT_BLOCKER_NOTE` (Datei-Namens-Fallback) | Subagent-Setup blockiert `report`/`summary`-Namen | Kein solcher Blocker |
+
+#### Beispielprompt zum Anpassen mit Claude Code
+
+```text
+Bitte passe das Template aus ai-agentic-software-engineering/claude/templates/agents/testing-agent-flutter.md für
+unser Projekt an und speichere das Ergebnis als .claude/agents/testing-agent.md.
+
+Projektinfos:
+- Agent-Name: testing-agent (Modell: sonnet, Farbe: yellow)
+- Projektname: Atomin (Package: atomin)
+- Implementierungs-Agent: developer
+- Business-Analyst-Agent: business-analyst
+- Compliance-Auditor-Agent: codebase-compliance-auditor
+- Use-Cases-Verzeichnis: docs/usecases/
+- Test-Reports-Verzeichnis: docs/test-reports/
+- Lösungskonzept-Verzeichnis: docs/loesungskonzept/
+- E2E-Wurzel: integration_test/
+- Feature-/Robot-/Test-Verzeichnisse: integration_test/features/, …/robots/, …/tests/
+- Test-App-Helper: integration_test/app/test_app.dart (createTestApp(...))
+- Sammel-Entrypoint: integration_test/integration_test.dart
+- Live-Mode dart-define: USE_LIVE_BACKEND
+- Beispiel-Feature: groceries
+- Rules: .claude/rules/project-context.md, testing-strategy.md,
+  documentation-structure.md, quality-gates.md, coding-guidelines.md
+- Templates: usecase-template.md, gherkin-feature-template.md, test-report-template.md
+- Agent-Memory: .claude/agent-memory/testing-agent/
+
+Schalter:
+- LIVE_MODE: ja (einige ACs brauchen echtes Backend)
+- UC_STATUS_GATE: ja
+- LOESUNGSKONZEPT: ja
+- COMPLIANCE_AUDITOR: ja
+- SUBAGENT_BLOCKER_NOTE: ja
+
+Bitte:
+1. Alle Platzhalter ersetzen.
+2. Schalter-abhängige OPTIONAL-Blöcke entsprechend behalten/entfernen.
+3. Alle Anpassungs-Kommentare (`<!-- OPTIONAL: … -->`, Footer-Anleitung) entfernen.
+4. Nach der Anpassung muss `grep -n "{{" .claude/agents/testing-agent.md` leer sein.
+```
+
+#### Nach der Anpassung: Agent benutzen
+
+```text
+UC-AUTH-04 ist freigegeben. Bitte starte den testing-agent, übersetze die
+Akzeptanzkriterien in Gherkin-Scenarios, implementiere die integration_test-Cases
+und führe sie aus.
+```
+
+```text
+Wir haben das Calendar-Refactoring gemerged. Lauf mit dem testing-agent einmal
+alle E2E-Tests durch und sag mir, was kaputt ist (mit Bucket-Klassifikation).
+```
+
+```text
+Welche ACs aus dem Shopping-Feature sind noch nicht getestet? Bitte nutze den
+testing-agent für eine Coverage-Gap-Analyse.
+```
+
+---
+
+### Testing-Agent – Web (Playwright)
+
+[`testing-agent-playwright.md`](agents/testing-agent-playwright.md) ist das Web-Pendant für Nuxt-3-/Next.js-/SvelteKit-Apps. Es nutzt **Playwright** mit dem **Page-Object-Model**: Specs greifen nie direkt auf `page.locator(...)` / `page.click(...)` zu — alles läuft über Page-Objects. Selektoren folgen `data-testid` (bzw. rollen-/labelbasierten Locators), und es gilt strikt web-first-Assertions (kein `waitForTimeout`). Optionale Bausteine: Mock/Live-Mode, UC-Status-Gate, Lösungskonzept-Invarianten, Compliance-Auditor-Übergabe, Visual-Regression.
+
+#### Anpassen
+
+```bash
+cp ai-agentic-software-engineering/claude/templates/agents/testing-agent-playwright.md .claude/agents/testing-agent.md
+```
+
+Wichtigste Platzhalter (vollständige Liste im Kopf der Template-Datei):
+
+| Platzhalter | Beispiel |
+| --- | --- |
+| `{{AGENT_NAME}}` / `{{MODEL}}` / `{{COLOR}}` | `testing-agent` / `sonnet` / `yellow` |
+| `{{PROJECT_NAME}}` + `{{PROJECT_TYPE}}` | `meals-web` + `Nuxt 3 Web-App` |
+| `{{IMPLEMENTATION_AGENT_NAME}}` | `developer` / `nuxt-developer` |
+| `{{BUSINESS_ANALYST_AGENT_NAME}}` | `business-analyst` |
+| `{{USECASES_DIR}}` / `{{TEST_REPORTS_DIR}}` | `docs/usecases/` / `docs/test-reports/` |
+| `{{E2E_DIR}}` | `e2e/` / `tests/e2e/` |
+| `{{FEATURE_DIR}}` / `{{PAGE_OBJECT_DIR}}` / `{{SPEC_DIR}}` | `e2e/features/` / `e2e/pages/` / `e2e/specs/` |
+| `{{FIXTURES_PATH}}` + `{{PLAYWRIGHT_CONFIG_PATH}}` | `e2e/fixtures/test.ts` + `playwright.config.ts` |
+| `{{TEST_COMMAND}}` + `{{DEV_SERVER_COMMAND}}` + `{{BASE_URL}}` | `npx playwright test` + `npm run dev` + `http://localhost:3000` |
+| `{{SELECTOR_STRATEGY}}` | `data-testid` / `getByRole` |
+| `{{AGENT_MEMORY_PATH}}` | Pfad zum Agent-Memory |
+
+Optionale Bausteine — wann behalten?
+
+| Baustein | Wann behalten? | Wann entfernen? |
+| --- | --- | --- |
+| `LIVE_MODE` (Mock/Live-Mode + Env-Flag) | Tests brauchen teils echtes Backend | Reiner Mock-Betrieb (`page.route`) |
+| `UC_STATUS_GATE` (Entwurf/Freigegeben-Prüfung) | UCs tragen einen Status im Frontmatter | UCs ohne Status-Feld |
+| `LOESUNGSKONZEPT` (Architektur-Invarianten) | Lösungskonzepte sind Teil des Soll | Kein Konzept-Workflow |
+| `COMPLIANCE_AUDITOR` (Übergabe bei Spec-Mismatch) | Projekt hat einen `codebase-compliance-auditor` | Kein solcher Agent |
+| `SUBAGENT_BLOCKER_NOTE` (Datei-Namens-Fallback) | Subagent-Setup blockiert `report`/`summary`-Namen | Kein solcher Blocker |
+| `VISUAL_REGRESSION` (Snapshot-Hinweise) | Layout-kritische UCs mit Snapshots | Keine Visual-Tests |
+
+#### Beispielprompt zum Anpassen mit Claude Code
+
+```text
+Bitte passe das Template aus ai-agentic-software-engineering/claude/templates/agents/testing-agent-playwright.md für
+dieses Projekt an und speichere das Ergebnis als .claude/agents/testing-agent.md.
+
+Projektinfos:
+- Agent-Name: testing-agent (Modell: sonnet, Farbe: yellow)
+- Projektname: meals-web (Typ: Nuxt 3 Web-App)
+- Implementierungs-Agent: nuxt-developer
+- Business-Analyst-Agent: business-analyst
+- Use-Cases-Verzeichnis: docs/usecases/
+- Test-Reports-Verzeichnis: docs/test-reports/
+- E2E-Wurzel: e2e/
+- Feature-/Page-Object-/Spec-Verzeichnisse: e2e/features/, e2e/pages/, e2e/specs/
+- Fixtures: e2e/fixtures/test.ts
+- Playwright-Config: playwright.config.ts
+- Test-Command: npx playwright test
+- Dev-Server-Command: npm run dev
+- Base-URL: http://localhost:3000
+- Selektor-Strategie: data-testid (ergänzt durch getByRole/getByLabel)
+- Live-Backend-Env: USE_LIVE_BACKEND
+- Beispiel-Feature: meals
+- Rules: .claude/rules/project-context.md, testing-strategy.md,
+  documentation-structure.md, quality-gates.md, coding-guidelines.md
+- Templates: usecase-template.md, gherkin-feature-template.md, test-report-template.md
+- Agent-Memory: .claude/agent-memory/testing-agent/
+
+Schalter:
+- LIVE_MODE: nein (vollständig per page.route gemockt)
+- UC_STATUS_GATE: ja
+- LOESUNGSKONZEPT: nein
+- COMPLIANCE_AUDITOR: nein
+- SUBAGENT_BLOCKER_NOTE: ja
+- VISUAL_REGRESSION: nein
+
+Bitte:
+1. Alle Platzhalter ersetzen.
+2. Schalter-abhängige OPTIONAL-Blöcke entsprechend behalten/entfernen.
+3. Alle Anpassungs-Kommentare (`<!-- OPTIONAL: … -->`, Footer-Anleitung) entfernen.
+4. Nach der Anpassung muss `grep -n "{{" .claude/agents/testing-agent.md` leer sein.
+```
+
+#### Nach der Anpassung: Agent benutzen
+
+```text
+UC-AUTH-04 ist freigegeben. Bitte starte den testing-agent, übersetze die
+Akzeptanzkriterien in Gherkin-Scenarios, implementiere die Playwright-Specs
+(Page-Object-Model) und führe sie aus.
+```
+
+```text
+Wir haben das Dashboard-Refactoring gemerged. Lauf mit dem testing-agent einmal
+alle Playwright-Specs durch und sag mir, was kaputt ist (mit Bucket-Klassifikation).
+```
+
+> **Voraussetzungen prüfen:** Der Agent macht zu Beginn einen Infrastruktur-Health-Check — `@playwright/test` als devDependency, gültige `playwright.config.ts` mit `webServer` + `baseURL`, installierte Browser (`npx playwright install`). Fehlt etwas, meldet er es als Blocker, statt blind loszulaufen.
+
+---
+
 ## Zusammenspiel der Templates
 
 Der typische Workflow nutzt alle Templates komplementär — das gleiche Vier-Agenten-Team plus geteiltes Regelwerk, das auch in der Blog-Serie über Agentic Coding beschrieben wird:
@@ -832,7 +1041,8 @@ Der typische Workflow nutzt alle Templates komplementär — das gleiche Vier-Ag
 3. **Solution Architect** liest den Use Case, ermittelt den Ist-Zustand via MCP/Codebase, entwirft Soll-Zustand und Maßnahmenkatalog auf Basis der Coding-Guidelines, und schreibt das Konzept (`docs/loesungskonzept/<thema>-solution.md`). → **Checkpoint 2**: Mensch reviewt das Konzept.
 4. **Realisierungsplan** übersetzt das Konzept in einen atomaren, validierbaren Plan (`docs/plan/<thema>-plan.md`), in dem nach jedem Schritt der Build grün ist. → **Checkpoint 3**: Mensch reviewt den Plan (Reihenfolge, Abhängigkeiten, Lauffähigkeit).
 5. **Developer** (Flutter oder Nuxt) bekommt vom freigegebenen Plan **genau einen Schritt** pro Aufruf als Kontext, referenziert die Coding-Guidelines, setzt um, führt nach jedem Schritt Quality Gates aus und committet pro Step auf einem Feature-Branch. → **Checkpoint 4** (iterativ): Mensch reviewt nach jedem Schritt — kein Big-Bang-Review am Ende.
+6. **Testing-Agent** (Flutter oder Playwright) schließt den Kreis zurück zum Use Case: Er übersetzt die **Akzeptanzkriterien** des UC in Gherkin-`.feature`-Dateien, implementiert die E2E-Tests (`docs/test-reports/<datum>-<scope>.md` als Report) und klassifiziert jeden Fehler als Regression / Spec-Mismatch / Test-Bug. → **Checkpoint 5**: Mensch entscheidet über Spec-Mismatches und sieht die Coverage-Gaps (welche ACs noch keinen Test haben).
 
-Die analytischen Agenten (BA, SA, Realisierungsplan) **schreiben keinen produktiven Code** und **warten auf explizite Freigabe**. Der Developer **schreibt produktiven Code**, hält sich aber strikt an die Coding-Guidelines und führt nach jedem Schritt Quality Gates aus, bevor er committet. Die Coding-Guidelines sind das geteilte Regelwerk, das alle Stufen verbindet.
+Die analytischen Agenten (BA, SA, Realisierungsplan) **schreiben keinen produktiven Code** und **warten auf explizite Freigabe**. Der Developer **schreibt produktiven Code**, hält sich aber strikt an die Coding-Guidelines und führt nach jedem Schritt Quality Gates aus, bevor er committet. Der Testing-Agent **schreibt nur Test-Code** (und fixt ausschließlich Test-Bugs selbst) — er verifiziert das Soll gegen die ursprünglichen Akzeptanzkriterien und schließt so die Schleife: Der Use Case aus Schritt 2 ist zugleich Eingang des Business-Analysten **und** Prüfmaßstab des Testing-Agenten. Die Coding-Guidelines sind das geteilte Regelwerk, das alle Stufen verbindet.
 
 Diese Aufteilung ist bewusst so geschnitten: Jeder Agent hat einen engen Fokus, der Mensch greift auf der Ebene ein, auf der eine Korrektur noch kostenlos ist (Konzept, Plan), und der Developer kann sich auf einen klar abgegrenzten Schritt konzentrieren, ohne den Plan eigenmächtig zu "optimieren".

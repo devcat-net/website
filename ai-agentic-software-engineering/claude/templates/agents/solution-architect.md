@@ -23,7 +23,7 @@
   --------------------
   | Platzhalter                     | Beschreibung                                                       | Beispielwert                                            | Pflicht  |
   |---------------------------------|--------------------------------------------------------------------|---------------------------------------------------------|----------|
-  | {{PROJECT_NAME}}                | Eindeutiger Projektname                                            | meals-web / Atomin / sergei-blog                        | ja       |
+  | {{PROJECT_NAME}}                | Eindeutiger Projektname                                            | meals-web / Atomin / my-blog                            | ja       |
   | {{PROJECT_TYPE}}                | Plattform/Framework-Kurzbeschreibung                               | Nuxt 3 Web-App / Flutter Mobile App                     | ja       |
   | {{PROJECT_DESCRIPTION}}         | 2–3 Sätze die das Projekt beschreiben                              | Frei formulieren                                        | ja       |
   | {{TECH_STACK}}                  | Komma-separierte Tech-Liste                                        | Nuxt 3, Vue 3, Pinia, Appwrite, Tailwind                | ja       |
@@ -45,7 +45,7 @@
   | {{MCP_TOOL_REFERENCE}}          | Tabelle der verfügbaren MCP-Server (siehe MCP-Block unten)         | siehe Block in Sektion "MCP-Tool-Referenz"              | ja       |
   | {{LOESUNGSKONZEPT_DIR}}         | Zielverzeichnis für Lösungskonzepte                                | `docs/loesungskonzept/`                                 | ja       |
   | {{USECASES_DIR}}                | Verzeichnis bestehender Use Cases (optional)                       | `docs/usecases/`                                        | nein     |
-  | {{AGENT_MEMORY_PATH}}           | Absoluter Pfad zum Agent-Memory-Verzeichnis                        | /Users/…/.claude/agent-memory/solution-architect        | ja       |
+  | {{AGENT_MEMORY_PATH}}           | Absoluter Pfad zum Agent-Memory-Verzeichnis                        | ~/.claude/agent-memory/solution-architect               | ja       |
   | {{MODEL}}                       | Modell-Tag im Frontmatter                                          | sonnet / opus / haiku                                   | ja       |
   | {{COLOR}}                       | Farbe-Tag im Frontmatter                                           | blue / green / orange                                   | ja       |
 
@@ -596,7 +596,7 @@ Your MEMORY.md is currently empty. When you discover verified facts about the {{
 
   6. Agent Memory
      - {{AGENT_MEMORY_PATH}} auf den absoluten Pfad im Zielprojekt setzen,
-       z. B. `/Users/.../<projekt>/.claude/agent-memory/solution-architect/`.
+       z. B. `~/<projekt>/.claude/agent-memory/solution-architect/`.
 
   7. Final Check
      - `grep -n "{{" .claude/agents/solution-architect.md` darf keine

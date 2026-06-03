@@ -47,7 +47,7 @@
   | {{FINDINGS_DIR}}                  | Verzeichnis für Findings (optional)                                  | `docs/findings/`                                         | nein     |
   | {{MAIN_ENTRY}}                    | Dart-Entry-Point                                                     | `lib/main.dart`                                          | ja       |
   | {{COMMIT_AUTHOR}}                 | Co-Author für Commits                                                | `Claude <noreply@anthropic.com>`                        | ja       |
-  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | `/Users/.../.claude/agent-memory/developer/`             | ja       |
+  | {{AGENT_MEMORY_PATH}}             | Pfad zum Agent-Memory                                                | `~/.claude/agent-memory/developer/`                      | ja       |
   | {{MODEL}}                         | Claude-Modell                                                        | sonnet / opus                                            | ja       |
   | {{COLOR}}                         | Agent-Farbe                                                          | green / blue                                             | ja       |
 
